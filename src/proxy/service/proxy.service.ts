@@ -42,21 +42,25 @@ export class ProxyService {
 
       return response;
     } catch (error) {
-      this.logger.error(`Error proxying ${method} request to ${serviceName}: ${url}`);
+      this.logger.error(
+        `Error proxying ${method} request to ${serviceName}: ${url}`
+      );
       throw error;
     }
   }
 
   async getServiceHealth(serviceName: keyof typeof serviceConfig) {
     try {
-        const service = serviceConfig[serviceName];
-        const response = await  firstValueFrom(
-          this.httpService.get(`${service.url}/health`, {
-            timeout: 3000,
-          }),  
-        );
+      const service = serviceConfig[serviceName];
+      const response = await firstValueFrom(
+        this.httpService.get(`${service.url}/health`, {
+          timeout: 3000,
+        }),
+      );
+
+      return { status: 'healthy', data: response.data };
     } catch (error: any) {
-        return { status: 'unhealthy', error: error.message };
+      return { status: 'unhealthy', error: error.message };
     }
   }
 }
